@@ -220,7 +220,7 @@ When voting, the member can also prove that a valid vote was made without reveal
 
 ## Privacy in plain English
 
-Everything the DAO needs to be auditable is public: proposals, the treasury, member *commitments* (hashes) and vote *nullifiers*. Everything that would identify a person or their ballot is private: the 32-byte membership credential and the yes/no choice. Those secrets exist only inside a zero-knowledge proof, generated in your browser, used once, and discarded. The chain — and anyone watching it — learns *that* a registered member voted on proposal N and *that* the aggregate tally moved by one. It never learns *who* or *which way*.
+Everything the DAO needs to be auditable is public: proposals, the treasury, member *commitments* (hashes) and vote *nullifiers*. Everything that would identify a person or their ballot is private: the 32-byte membership credential and the yes/no choice. Those secrets are used only to build a zero-knowledge proof for one transaction and are never written to the chain. The chain — and anyone watching it — learns *that* a registered member voted on proposal N and *that* the aggregate tally moved by one. It never learns *who* or *which way*.
 
 ## Level 4 Submission
 

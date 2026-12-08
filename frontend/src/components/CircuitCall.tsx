@@ -53,7 +53,7 @@ export default function CircuitCall({ deployed }: CircuitCallProps) {
       <h2>Circuit call</h2>
       <p className="muted">
         Invokes the <code>registerMember</code> circuit on the deployed contract. The proof is
-        generated locally in your browser, then the result is submitted on-chain.
+        generated through the Midnight proof server, then the result is submitted on-chain.
       </p>
       <button
         type="button"
@@ -62,7 +62,7 @@ export default function CircuitCall({ deployed }: CircuitCallProps) {
         disabled={busy || !deployed}
       >
         {state === 'proving'
-          ? 'Proving locally…'
+          ? 'Generating proof…'
           : state === 'submitting'
             ? 'Submitting on-chain…'
             : 'Call circuit'}
@@ -71,7 +71,7 @@ export default function CircuitCall({ deployed }: CircuitCallProps) {
       {busy && (
         <p className="busy-label">
           {state === 'proving'
-            ? '⏳ Generating zero-knowledge proof in the browser…'
+            ? '⏳ Generating zero-knowledge proof…'
             : '⏳ Submitting the proven transaction on-chain…'}
         </p>
       )}
