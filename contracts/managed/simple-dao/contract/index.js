@@ -1,5 +1,5 @@
 import * as __compactRuntime from '@midnight-ntwrk/compact-runtime';
-__compactRuntime.checkRuntimeVersion('0.16.0');
+__compactRuntime.checkRuntimeVersion('0.22.0');
 
 const _descriptor_0 = new __compactRuntime.CompactTypeUnsignedInteger(18446744073709551615n, 8);
 
@@ -74,7 +74,60 @@ class _ContractAddress_0 {
 
 const _descriptor_10 = new _ContractAddress_0();
 
-const _descriptor_11 = new __compactRuntime.CompactTypeUnsignedInteger(255n, 1);
+class _UserAddress_0 {
+  alignment() {
+    return _descriptor_3.alignment();
+  }
+  fromValue(value_0) {
+    return {
+      bytes: _descriptor_3.fromValue(value_0)
+    }
+  }
+  toValue(value_0) {
+    return _descriptor_3.toValue(value_0.bytes);
+  }
+}
+
+const _descriptor_11 = new _UserAddress_0();
+
+class _Either_1 {
+  alignment() {
+    return _descriptor_1.alignment().concat(_descriptor_10.alignment().concat(_descriptor_11.alignment()));
+  }
+  fromValue(value_0) {
+    return {
+      is_left: _descriptor_1.fromValue(value_0),
+      left: _descriptor_10.fromValue(value_0),
+      right: _descriptor_11.fromValue(value_0)
+    }
+  }
+  toValue(value_0) {
+    return _descriptor_1.toValue(value_0.is_left).concat(_descriptor_10.toValue(value_0.left).concat(_descriptor_11.toValue(value_0.right)));
+  }
+}
+
+const _descriptor_12 = new _Either_1();
+
+class _Maybe_0 {
+  alignment() {
+    return _descriptor_1.alignment().concat(_descriptor_12.alignment());
+  }
+  fromValue(value_0) {
+    return {
+      is_some: _descriptor_1.fromValue(value_0),
+      value: _descriptor_12.fromValue(value_0)
+    }
+  }
+  toValue(value_0) {
+    return _descriptor_1.toValue(value_0.is_some).concat(_descriptor_12.toValue(value_0.value));
+  }
+}
+
+const _descriptor_13 = new _Maybe_0();
+
+const _descriptor_14 = new __compactRuntime.CompactTypeUnsignedInteger(255n, 1);
+
+const _descriptor_15 = new __compactRuntime.CompactTypeUnsignedInteger(4294967295n, 4);
 
 export class Contract {
   witnesses;
@@ -88,13 +141,13 @@ export class Contract {
     }
     this.witnesses = witnesses_0;
     this.circuits = {
-      registerMember: (...args_1) => {
+      registerMember: async (...args_1) => {
         if (args_1.length !== 2) {
           throw new __compactRuntime.CompactError(`registerMember: expected 2 arguments (as invoked from Typescript), received ${args_1.length}`);
         }
         const contextOrig_0 = args_1[0];
         const secret_0 = args_1[1];
-        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
+        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('registerMember',
                                      'argument 1 (as invoked from Typescript)',
                                      'simple-dao.compact line 88 char 1',
@@ -108,7 +161,7 @@ export class Contract {
                                      'Bytes<32>',
                                      secret_0)
         }
-        const context = { ...contextOrig_0, gasCost: __compactRuntime.emptyRunningCost() };
+        const context = __compactRuntime.copyCircuitContext(contextOrig_0);
         const partialProofData = {
           input: {
             value: _descriptor_3.toValue(secret_0),
@@ -118,13 +171,14 @@ export class Contract {
           publicTranscript: [],
           privateTranscriptOutputs: []
         };
-        const result_0 = this._registerMember_0(context,
-                                                partialProofData,
-                                                secret_0);
+        const result_0 = await this._registerMember_0(context,
+                                                      partialProofData,
+                                                      secret_0);
         partialProofData.output = { value: [], alignment: [] };
-        return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
+        __compactRuntime.finalizeCallProofData(context, partialProofData);
+        return { result: result_0, context: context, gasCost: context.callContext.currentGasCost };
       },
-      submitProposal: (...args_1) => {
+      submitProposal: async (...args_1) => {
         if (args_1.length !== 6) {
           throw new __compactRuntime.CompactError(`submitProposal: expected 6 arguments (as invoked from Typescript), received ${args_1.length}`);
         }
@@ -134,12 +188,19 @@ export class Contract {
         const recipient_0 = args_1[3];
         const deadline_0 = args_1[4];
         const quorum_0 = args_1[5];
-        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
+        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('submitProposal',
                                      'argument 1 (as invoked from Typescript)',
                                      'simple-dao.compact line 104 char 1',
                                      'CircuitContext',
                                      contextOrig_0)
+        }
+        if (!(typeof (title_0) === 'string')) {
+          __compactRuntime.typeError('submitProposal',
+                                     'argument 1 (argument 2 as invoked from Typescript)',
+                                     'simple-dao.compact line 104 char 1',
+                                     'Opaque<"string">',
+                                     title_0)
         }
         if (!(typeof(amount_0) === 'bigint' && amount_0 >= 0n && amount_0 <= 18446744073709551615n)) {
           __compactRuntime.typeError('submitProposal',
@@ -169,7 +230,7 @@ export class Contract {
                                      'Uint<0..18446744073709551616>',
                                      quorum_0)
         }
-        const context = { ...contextOrig_0, gasCost: __compactRuntime.emptyRunningCost() };
+        const context = __compactRuntime.copyCircuitContext(contextOrig_0);
         const partialProofData = {
           input: {
             value: _descriptor_2.toValue(title_0).concat(_descriptor_0.toValue(amount_0).concat(_descriptor_3.toValue(recipient_0).concat(_descriptor_0.toValue(deadline_0).concat(_descriptor_0.toValue(quorum_0))))),
@@ -179,17 +240,18 @@ export class Contract {
           publicTranscript: [],
           privateTranscriptOutputs: []
         };
-        const result_0 = this._submitProposal_0(context,
-                                                partialProofData,
-                                                title_0,
-                                                amount_0,
-                                                recipient_0,
-                                                deadline_0,
-                                                quorum_0);
+        const result_0 = await this._submitProposal_0(context,
+                                                      partialProofData,
+                                                      title_0,
+                                                      amount_0,
+                                                      recipient_0,
+                                                      deadline_0,
+                                                      quorum_0);
         partialProofData.output = { value: [], alignment: [] };
-        return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
+        __compactRuntime.finalizeCallProofData(context, partialProofData);
+        return { result: result_0, context: context, gasCost: context.callContext.currentGasCost };
       },
-      vote: (...args_1) => {
+      vote: async (...args_1) => {
         if (args_1.length !== 4) {
           throw new __compactRuntime.CompactError(`vote: expected 4 arguments (as invoked from Typescript), received ${args_1.length}`);
         }
@@ -197,7 +259,7 @@ export class Contract {
         const proposalId_0 = args_1[1];
         const choice_0 = args_1[2];
         const secret_0 = args_1[3];
-        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
+        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('vote',
                                      'argument 1 (as invoked from Typescript)',
                                      'simple-dao.compact line 119 char 1',
@@ -225,7 +287,7 @@ export class Contract {
                                      'Bytes<32>',
                                      secret_0)
         }
-        const context = { ...contextOrig_0, gasCost: __compactRuntime.emptyRunningCost() };
+        const context = __compactRuntime.copyCircuitContext(contextOrig_0);
         const partialProofData = {
           input: {
             value: _descriptor_0.toValue(proposalId_0).concat(_descriptor_1.toValue(choice_0).concat(_descriptor_3.toValue(secret_0))),
@@ -235,21 +297,22 @@ export class Contract {
           publicTranscript: [],
           privateTranscriptOutputs: []
         };
-        const result_0 = this._vote_0(context,
-                                      partialProofData,
-                                      proposalId_0,
-                                      choice_0,
-                                      secret_0);
+        const result_0 = await this._vote_0(context,
+                                            partialProofData,
+                                            proposalId_0,
+                                            choice_0,
+                                            secret_0);
         partialProofData.output = { value: [], alignment: [] };
-        return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
+        __compactRuntime.finalizeCallProofData(context, partialProofData);
+        return { result: result_0, context: context, gasCost: context.callContext.currentGasCost };
       },
-      executeProposal: (...args_1) => {
+      executeProposal: async (...args_1) => {
         if (args_1.length !== 2) {
           throw new __compactRuntime.CompactError(`executeProposal: expected 2 arguments (as invoked from Typescript), received ${args_1.length}`);
         }
         const contextOrig_0 = args_1[0];
         const proposalId_0 = args_1[1];
-        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.currentQueryContext != undefined)) {
+        if (!(typeof(contextOrig_0) === 'object' && contextOrig_0.callContext.currentQueryContext != undefined)) {
           __compactRuntime.typeError('executeProposal',
                                      'argument 1 (as invoked from Typescript)',
                                      'simple-dao.compact line 149 char 1',
@@ -263,7 +326,7 @@ export class Contract {
                                      'Uint<0..18446744073709551616>',
                                      proposalId_0)
         }
-        const context = { ...contextOrig_0, gasCost: __compactRuntime.emptyRunningCost() };
+        const context = __compactRuntime.copyCircuitContext(contextOrig_0);
         const partialProofData = {
           input: {
             value: _descriptor_0.toValue(proposalId_0),
@@ -273,11 +336,12 @@ export class Contract {
           publicTranscript: [],
           privateTranscriptOutputs: []
         };
-        const result_0 = this._executeProposal_0(context,
-                                                 partialProofData,
-                                                 proposalId_0);
+        const result_0 = await this._executeProposal_0(context,
+                                                       partialProofData,
+                                                       proposalId_0);
         partialProofData.output = { value: [], alignment: [] };
-        return { result: result_0, context: context, proofData: partialProofData, gasCost: context.gasCost };
+        __compactRuntime.finalizeCallProofData(context, partialProofData);
+        return { result: result_0, context: context, gasCost: context.callContext.currentGasCost };
       }
     };
     this.impureCircuits = {
@@ -293,7 +357,7 @@ export class Contract {
       executeProposal: this.circuits.executeProposal
     };
   }
-  initialState(...args_0) {
+  async initialState(...args_0) {
     if (args_0.length !== 2) {
       throw new __compactRuntime.CompactError(`Contract state constructor: expected 2 arguments (as invoked from Typescript), received ${args_0.length}`);
     }
@@ -327,7 +391,7 @@ export class Contract {
     state_0.setOperation('submitProposal', new __compactRuntime.ContractOperation());
     state_0.setOperation('vote', new __compactRuntime.ContractOperation());
     state_0.setOperation('executeProposal', new __compactRuntime.ContractOperation());
-    const context = __compactRuntime.createCircuitContext(__compactRuntime.dummyContractAddress(), constructorContext_0.initialZswapLocalState.coinPublicKey, state_0.data, constructorContext_0.initialPrivateState);
+    const context = __compactRuntime.createCircuitContext({circuitId: 'constructor', contractAddress: __compactRuntime.dummyContractAddress(), coinPublicKeyOrZswapState: constructorContext_0.initialZswapLocalState.coinPublicKey, contractState: state_0.data, privateState: constructorContext_0.initialPrivateState});
     const partialProofData = {
       input: { value: [], alignment: [] },
       output: undefined,
@@ -338,8 +402,8 @@ export class Contract {
                                       partialProofData,
                                       [
                                        { push: { storage: false,
-                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_11.toValue(0n),
-                                                                                              alignment: _descriptor_11.alignment() }).encode() } },
+                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_14.toValue(0n),
+                                                                                              alignment: _descriptor_14.alignment() }).encode() } },
                                        { push: { storage: true,
                                                  value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(0n),
                                                                                               alignment: _descriptor_0.alignment() }).encode() } },
@@ -348,8 +412,8 @@ export class Contract {
                                       partialProofData,
                                       [
                                        { push: { storage: false,
-                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_11.toValue(1n),
-                                                                                              alignment: _descriptor_11.alignment() }).encode() } },
+                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_14.toValue(1n),
+                                                                                              alignment: _descriptor_14.alignment() }).encode() } },
                                        { push: { storage: true,
                                                  value: __compactRuntime.StateValue.newMap(
                                                           new __compactRuntime.StateMap()
@@ -359,8 +423,8 @@ export class Contract {
                                       partialProofData,
                                       [
                                        { push: { storage: false,
-                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_11.toValue(2n),
-                                                                                              alignment: _descriptor_11.alignment() }).encode() } },
+                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_14.toValue(2n),
+                                                                                              alignment: _descriptor_14.alignment() }).encode() } },
                                        { push: { storage: true,
                                                  value: __compactRuntime.StateValue.newMap(
                                                           new __compactRuntime.StateMap()
@@ -370,8 +434,8 @@ export class Contract {
                                       partialProofData,
                                       [
                                        { push: { storage: false,
-                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_11.toValue(3n),
-                                                                                              alignment: _descriptor_11.alignment() }).encode() } },
+                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_14.toValue(3n),
+                                                                                              alignment: _descriptor_14.alignment() }).encode() } },
                                        { push: { storage: true,
                                                  value: __compactRuntime.StateValue.newMap(
                                                           new __compactRuntime.StateMap()
@@ -381,8 +445,8 @@ export class Contract {
                                       partialProofData,
                                       [
                                        { push: { storage: false,
-                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_11.toValue(4n),
-                                                                                              alignment: _descriptor_11.alignment() }).encode() } },
+                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_14.toValue(4n),
+                                                                                              alignment: _descriptor_14.alignment() }).encode() } },
                                        { push: { storage: true,
                                                  value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(0n),
                                                                                               alignment: _descriptor_0.alignment() }).encode() } },
@@ -391,8 +455,8 @@ export class Contract {
                                       partialProofData,
                                       [
                                        { push: { storage: false,
-                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_11.toValue(4n),
-                                                                                              alignment: _descriptor_11.alignment() }).encode() } },
+                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_14.toValue(4n),
+                                                                                              alignment: _descriptor_14.alignment() }).encode() } },
                                        { push: { storage: true,
                                                  value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(seedTreasury_0),
                                                                                               alignment: _descriptor_0.alignment() }).encode() } },
@@ -402,20 +466,20 @@ export class Contract {
                                       partialProofData,
                                       [
                                        { push: { storage: false,
-                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_11.toValue(0n),
-                                                                                              alignment: _descriptor_11.alignment() }).encode() } },
+                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_14.toValue(0n),
+                                                                                              alignment: _descriptor_14.alignment() }).encode() } },
                                        { push: { storage: true,
                                                  value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(tmp_0),
                                                                                               alignment: _descriptor_0.alignment() }).encode() } },
                                        { ins: { cached: false, n: 1 } }]);
-    state_0.data = new __compactRuntime.ChargedState(context.currentQueryContext.state.state);
+    state_0.data = new __compactRuntime.ChargedState(context.callContext.currentQueryContext.state.state);
     return {
       currentContractState: state_0,
-      currentPrivateState: context.currentPrivateState,
-      currentZswapLocalState: context.currentZswapLocalState
+      currentPrivateState: context.callContext.currentPrivateState,
+      currentZswapLocalState: context.callContext.currentZswapLocalState
     }
   }
-  _blockTimeLt_0(context, partialProofData, time_0) {
+  async _blockTimeLt_0(context, partialProofData, time_0) {
     return _descriptor_1.fromValue(__compactRuntime.queryLedgerState(context,
                                                                      partialProofData,
                                                                      [
@@ -424,8 +488,8 @@ export class Contract {
                                                                                pushPath: false,
                                                                                path: [
                                                                                       { tag: 'value',
-                                                                                        value: { value: _descriptor_11.toValue(2n),
-                                                                                                 alignment: _descriptor_11.alignment() } }] } },
+                                                                                        value: { value: _descriptor_14.toValue(2n),
+                                                                                                 alignment: _descriptor_14.alignment() } }] } },
                                                                       { push: { storage: false,
                                                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(time_0),
                                                                                                                              alignment: _descriptor_0.alignment() }).encode() } },
@@ -433,8 +497,8 @@ export class Contract {
                                                                       { popeq: { cached: true,
                                                                                  result: undefined } }]).value);
   }
-  _blockTimeGte_0(context, partialProofData, time_0) {
-    return !this._blockTimeLt_0(context, partialProofData, time_0);
+  async _blockTimeGte_0(context, partialProofData, time_0) {
+    return !await this._blockTimeLt_0(context, partialProofData, time_0);
   }
   _persistentHash_0(value_0) {
     const result_0 = __compactRuntime.persistentHash(_descriptor_6, value_0);
@@ -444,7 +508,7 @@ export class Contract {
     const result_0 = __compactRuntime.persistentHash(_descriptor_7, value_0);
     return result_0;
   }
-  _registerMember_0(context, partialProofData, secret_0) {
+  async _registerMember_0(context, partialProofData, secret_0) {
     const commitment_0 = this._persistentHash_0([secret_0]);
     __compactRuntime.queryLedgerState(context,
                                       partialProofData,
@@ -453,8 +517,8 @@ export class Contract {
                                                 pushPath: true,
                                                 path: [
                                                        { tag: 'value',
-                                                         value: { value: _descriptor_11.toValue(2n),
-                                                                  alignment: _descriptor_11.alignment() } }] } },
+                                                         value: { value: _descriptor_14.toValue(2n),
+                                                                  alignment: _descriptor_14.alignment() } }] } },
                                        { push: { storage: false,
                                                  value: __compactRuntime.StateValue.newCell({ value: _descriptor_3.toValue(commitment_0),
                                                                                               alignment: _descriptor_3.alignment() }).encode() } },
@@ -474,19 +538,19 @@ export class Contract {
              no: 0n,
              status: 0 };
   }
-  _submitProposal_0(context,
-                    partialProofData,
-                    title_0,
-                    amount_0,
-                    recipient_0,
-                    deadline_0,
-                    quorum_0)
+  async _submitProposal_0(context,
+                          partialProofData,
+                          title_0,
+                          amount_0,
+                          recipient_0,
+                          deadline_0,
+                          quorum_0)
   {
     __compactRuntime.assert(amount_0 > 0n, 'Amount must be greater than zero');
     __compactRuntime.assert(quorum_0 >= 1n, 'Quorum must be at least 1');
-    __compactRuntime.assert(this._blockTimeLt_0(context,
-                                                partialProofData,
-                                                deadline_0),
+    __compactRuntime.assert(await this._blockTimeLt_0(context,
+                                                      partialProofData,
+                                                      deadline_0),
                             'Deadline must be in the future');
     const id_0 = _descriptor_0.fromValue(__compactRuntime.queryLedgerState(context,
                                                                            partialProofData,
@@ -496,8 +560,8 @@ export class Contract {
                                                                                      pushPath: false,
                                                                                      path: [
                                                                                             { tag: 'value',
-                                                                                              value: { value: _descriptor_11.toValue(0n),
-                                                                                                       alignment: _descriptor_11.alignment() } }] } },
+                                                                                              value: { value: _descriptor_14.toValue(0n),
+                                                                                                       alignment: _descriptor_14.alignment() } }] } },
                                                                             { popeq: { cached: false,
                                                                                        result: undefined } }]).value);
     const tmp_0 = this._newProposal_0(title_0,
@@ -512,8 +576,8 @@ export class Contract {
                                                 pushPath: true,
                                                 path: [
                                                        { tag: 'value',
-                                                         value: { value: _descriptor_11.toValue(1n),
-                                                                  alignment: _descriptor_11.alignment() } }] } },
+                                                         value: { value: _descriptor_14.toValue(1n),
+                                                                  alignment: _descriptor_14.alignment() } }] } },
                                        { push: { storage: false,
                                                  value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(id_0),
                                                                                               alignment: _descriptor_0.alignment() }).encode() } },
@@ -535,8 +599,8 @@ export class Contract {
                                                                                          pushPath: false,
                                                                                          path: [
                                                                                                 { tag: 'value',
-                                                                                                  value: { value: _descriptor_11.toValue(0n),
-                                                                                                           alignment: _descriptor_11.alignment() } }] } },
+                                                                                                  value: { value: _descriptor_14.toValue(0n),
+                                                                                                           alignment: _descriptor_14.alignment() } }] } },
                                                                                 { popeq: { cached: false,
                                                                                            result: undefined } }]).value)
                      +
@@ -545,15 +609,15 @@ export class Contract {
                                       partialProofData,
                                       [
                                        { push: { storage: false,
-                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_11.toValue(0n),
-                                                                                              alignment: _descriptor_11.alignment() }).encode() } },
+                                                 value: __compactRuntime.StateValue.newCell({ value: _descriptor_14.toValue(0n),
+                                                                                              alignment: _descriptor_14.alignment() }).encode() } },
                                        { push: { storage: true,
                                                  value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(tmp_1),
                                                                                               alignment: _descriptor_0.alignment() }).encode() } },
                                        { ins: { cached: false, n: 1 } }]);
     return [];
   }
-  _vote_0(context, partialProofData, proposalId_0, choice_0, secret_0) {
+  async _vote_0(context, partialProofData, proposalId_0, choice_0, secret_0) {
     const commitment_0 = this._persistentHash_0([secret_0]);
     __compactRuntime.assert(_descriptor_1.fromValue(__compactRuntime.queryLedgerState(context,
                                                                                       partialProofData,
@@ -563,8 +627,8 @@ export class Contract {
                                                                                                 pushPath: false,
                                                                                                 path: [
                                                                                                        { tag: 'value',
-                                                                                                         value: { value: _descriptor_11.toValue(2n),
-                                                                                                                  alignment: _descriptor_11.alignment() } }] } },
+                                                                                                         value: { value: _descriptor_14.toValue(2n),
+                                                                                                                  alignment: _descriptor_14.alignment() } }] } },
                                                                                        { push: { storage: false,
                                                                                                  value: __compactRuntime.StateValue.newCell({ value: _descriptor_3.toValue(commitment_0),
                                                                                                                                               alignment: _descriptor_3.alignment() }).encode() } },
@@ -574,9 +638,9 @@ export class Contract {
                             'Not a registered member');
     const nullifier_0 = this._persistentHash_1([new Uint8Array([115, 105, 109, 112, 108, 101, 45, 100, 97, 111, 58, 118, 111, 116, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]),
                                                 secret_0,
-                                                __compactRuntime.convertFieldToBytes(32,
-                                                                                     proposalId_0,
-                                                                                     'simple-dao.compact line 126 char 9'),
+                                                __compactRuntime.convertBigintToBytes(32,
+                                                                                      proposalId_0,
+                                                                                      'simple-dao.compact line 126 char 9'),
                                                 new Uint8Array([115, 105, 109, 112, 108, 101, 45, 100, 97, 111, 58, 111, 110, 99, 101, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])]);
     __compactRuntime.assert(!_descriptor_1.fromValue(__compactRuntime.queryLedgerState(context,
                                                                                        partialProofData,
@@ -586,8 +650,8 @@ export class Contract {
                                                                                                  pushPath: false,
                                                                                                  path: [
                                                                                                         { tag: 'value',
-                                                                                                          value: { value: _descriptor_11.toValue(3n),
-                                                                                                                   alignment: _descriptor_11.alignment() } }] } },
+                                                                                                          value: { value: _descriptor_14.toValue(3n),
+                                                                                                                   alignment: _descriptor_14.alignment() } }] } },
                                                                                         { push: { storage: false,
                                                                                                   value: __compactRuntime.StateValue.newCell({ value: _descriptor_3.toValue(nullifier_0),
                                                                                                                                                alignment: _descriptor_3.alignment() }).encode() } },
@@ -603,8 +667,8 @@ export class Contract {
                                                                                     pushPath: false,
                                                                                     path: [
                                                                                            { tag: 'value',
-                                                                                             value: { value: _descriptor_11.toValue(1n),
-                                                                                                      alignment: _descriptor_11.alignment() } }] } },
+                                                                                             value: { value: _descriptor_14.toValue(1n),
+                                                                                                      alignment: _descriptor_14.alignment() } }] } },
                                                                            { idx: { cached: false,
                                                                                     pushPath: false,
                                                                                     path: [
@@ -614,9 +678,9 @@ export class Contract {
                                                                            { popeq: { cached: false,
                                                                                       result: undefined } }]).value);
     __compactRuntime.assert(p_0.status === 0, 'Proposal is not open');
-    __compactRuntime.assert(this._blockTimeLt_0(context,
-                                                partialProofData,
-                                                p_0.deadline),
+    __compactRuntime.assert(await this._blockTimeLt_0(context,
+                                                      partialProofData,
+                                                      p_0.deadline),
                             'Voting has closed');
     const nextYes_0 = this._bumpYes_0(p_0.yes, choice_0);
     const nextNo_0 = this._bumpNo_0(p_0.no, choice_0);
@@ -635,8 +699,8 @@ export class Contract {
                                                 pushPath: true,
                                                 path: [
                                                        { tag: 'value',
-                                                         value: { value: _descriptor_11.toValue(1n),
-                                                                  alignment: _descriptor_11.alignment() } }] } },
+                                                         value: { value: _descriptor_14.toValue(1n),
+                                                                  alignment: _descriptor_14.alignment() } }] } },
                                        { push: { storage: false,
                                                  value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(proposalId_0),
                                                                                               alignment: _descriptor_0.alignment() }).encode() } },
@@ -652,8 +716,8 @@ export class Contract {
                                                 pushPath: true,
                                                 path: [
                                                        { tag: 'value',
-                                                         value: { value: _descriptor_11.toValue(3n),
-                                                                  alignment: _descriptor_11.alignment() } }] } },
+                                                         value: { value: _descriptor_14.toValue(3n),
+                                                                  alignment: _descriptor_14.alignment() } }] } },
                                        { push: { storage: false,
                                                  value: __compactRuntime.StateValue.newCell({ value: _descriptor_3.toValue(nullifier_0),
                                                                                               alignment: _descriptor_3.alignment() }).encode() } },
@@ -663,7 +727,7 @@ export class Contract {
                                        { ins: { cached: true, n: 1 } }]);
     return [];
   }
-  _executeProposal_0(context, partialProofData, proposalId_0) {
+  async _executeProposal_0(context, partialProofData, proposalId_0) {
     const p_0 = _descriptor_5.fromValue(__compactRuntime.queryLedgerState(context,
                                                                           partialProofData,
                                                                           [
@@ -672,8 +736,8 @@ export class Contract {
                                                                                     pushPath: false,
                                                                                     path: [
                                                                                            { tag: 'value',
-                                                                                             value: { value: _descriptor_11.toValue(1n),
-                                                                                                      alignment: _descriptor_11.alignment() } }] } },
+                                                                                             value: { value: _descriptor_14.toValue(1n),
+                                                                                                      alignment: _descriptor_14.alignment() } }] } },
                                                                            { idx: { cached: false,
                                                                                     pushPath: false,
                                                                                     path: [
@@ -683,9 +747,9 @@ export class Contract {
                                                                            { popeq: { cached: false,
                                                                                       result: undefined } }]).value);
     __compactRuntime.assert(p_0.status === 0, 'Proposal is not open');
-    __compactRuntime.assert(this._blockTimeGte_0(context,
-                                                 partialProofData,
-                                                 p_0.deadline),
+    __compactRuntime.assert(await this._blockTimeGte_0(context,
+                                                       partialProofData,
+                                                       p_0.deadline),
                             'Deadline not reached');
     let t_1, t_2, t_0;
     const approved_0 = (t_0 = p_0.yes, t_0 >= p_0.quorum)
@@ -703,8 +767,8 @@ export class Contract {
                                                                                             pushPath: false,
                                                                                             path: [
                                                                                                    { tag: 'value',
-                                                                                                     value: { value: _descriptor_11.toValue(4n),
-                                                                                                              alignment: _descriptor_11.alignment() } }] } },
+                                                                                                     value: { value: _descriptor_14.toValue(4n),
+                                                                                                              alignment: _descriptor_14.alignment() } }] } },
                                                                                    { popeq: { cached: false,
                                                                                               result: undefined } }]).value));
     if (approved_0) {
@@ -717,8 +781,8 @@ export class Contract {
                                                                                                pushPath: false,
                                                                                                path: [
                                                                                                       { tag: 'value',
-                                                                                                        value: { value: _descriptor_11.toValue(4n),
-                                                                                                                 alignment: _descriptor_11.alignment() } }] } },
+                                                                                                        value: { value: _descriptor_14.toValue(4n),
+                                                                                                                 alignment: _descriptor_14.alignment() } }] } },
                                                                                       { popeq: { cached: false,
                                                                                                  result: undefined } }]).value),
                      (t_4 = p_0.amount,
@@ -729,8 +793,8 @@ export class Contract {
                                         partialProofData,
                                         [
                                          { push: { storage: false,
-                                                   value: __compactRuntime.StateValue.newCell({ value: _descriptor_11.toValue(4n),
-                                                                                                alignment: _descriptor_11.alignment() }).encode() } },
+                                                   value: __compactRuntime.StateValue.newCell({ value: _descriptor_14.toValue(4n),
+                                                                                                alignment: _descriptor_14.alignment() }).encode() } },
                                          { push: { storage: true,
                                                    value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(tmp_0),
                                                                                                 alignment: _descriptor_0.alignment() }).encode() } },
@@ -743,8 +807,8 @@ export class Contract {
                                                   pushPath: true,
                                                   path: [
                                                          { tag: 'value',
-                                                           value: { value: _descriptor_11.toValue(1n),
-                                                                    alignment: _descriptor_11.alignment() } }] } },
+                                                           value: { value: _descriptor_14.toValue(1n),
+                                                                    alignment: _descriptor_14.alignment() } }] } },
                                          { push: { storage: false,
                                                    value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(proposalId_0),
                                                                                                 alignment: _descriptor_0.alignment() }).encode() } },
@@ -762,8 +826,8 @@ export class Contract {
                                                   pushPath: true,
                                                   path: [
                                                          { tag: 'value',
-                                                           value: { value: _descriptor_11.toValue(1n),
-                                                                    alignment: _descriptor_11.alignment() } }] } },
+                                                           value: { value: _descriptor_14.toValue(1n),
+                                                                    alignment: _descriptor_14.alignment() } }] } },
                                          { push: { storage: false,
                                                    value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(proposalId_0),
                                                                                                 alignment: _descriptor_0.alignment() }).encode() } },
@@ -814,7 +878,7 @@ export function ledger(stateOrChargedState) {
   const state = stateOrChargedState instanceof __compactRuntime.StateValue ? stateOrChargedState : stateOrChargedState.state;
   const chargedState = stateOrChargedState instanceof __compactRuntime.StateValue ? new __compactRuntime.ChargedState(stateOrChargedState) : stateOrChargedState;
   const context = {
-    currentQueryContext: new __compactRuntime.QueryContext(chargedState, __compactRuntime.dummyContractAddress()),
+    callContext: { currentQueryContext: new __compactRuntime.QueryContext(chargedState, __compactRuntime.dummyContractAddress()), currentGasCost: __compactRuntime.emptyRunningCost() },
     costModel: __compactRuntime.CostModel.initialCostModel()
   };
   const partialProofData = {
@@ -833,8 +897,8 @@ export function ledger(stateOrChargedState) {
                                                                                  pushPath: false,
                                                                                  path: [
                                                                                         { tag: 'value',
-                                                                                          value: { value: _descriptor_11.toValue(0n),
-                                                                                                   alignment: _descriptor_11.alignment() } }] } },
+                                                                                          value: { value: _descriptor_14.toValue(0n),
+                                                                                                   alignment: _descriptor_14.alignment() } }] } },
                                                                         { popeq: { cached: false,
                                                                                    result: undefined } }]).value);
     },
@@ -851,8 +915,8 @@ export function ledger(stateOrChargedState) {
                                                                                    pushPath: false,
                                                                                    path: [
                                                                                           { tag: 'value',
-                                                                                            value: { value: _descriptor_11.toValue(1n),
-                                                                                                     alignment: _descriptor_11.alignment() } }] } },
+                                                                                            value: { value: _descriptor_14.toValue(1n),
+                                                                                                     alignment: _descriptor_14.alignment() } }] } },
                                                                           'size',
                                                                           { push: { storage: false,
                                                                                     value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(0n),
@@ -873,8 +937,8 @@ export function ledger(stateOrChargedState) {
                                                                                    pushPath: false,
                                                                                    path: [
                                                                                           { tag: 'value',
-                                                                                            value: { value: _descriptor_11.toValue(1n),
-                                                                                                     alignment: _descriptor_11.alignment() } }] } },
+                                                                                            value: { value: _descriptor_14.toValue(1n),
+                                                                                                     alignment: _descriptor_14.alignment() } }] } },
                                                                           'size',
                                                                           { popeq: { cached: true,
                                                                                      result: undefined } }]).value);
@@ -899,8 +963,8 @@ export function ledger(stateOrChargedState) {
                                                                                    pushPath: false,
                                                                                    path: [
                                                                                           { tag: 'value',
-                                                                                            value: { value: _descriptor_11.toValue(1n),
-                                                                                                     alignment: _descriptor_11.alignment() } }] } },
+                                                                                            value: { value: _descriptor_14.toValue(1n),
+                                                                                                     alignment: _descriptor_14.alignment() } }] } },
                                                                           { push: { storage: false,
                                                                                     value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(key_0),
                                                                                                                                  alignment: _descriptor_0.alignment() }).encode() } },
@@ -928,8 +992,8 @@ export function ledger(stateOrChargedState) {
                                                                                    pushPath: false,
                                                                                    path: [
                                                                                           { tag: 'value',
-                                                                                            value: { value: _descriptor_11.toValue(1n),
-                                                                                                     alignment: _descriptor_11.alignment() } }] } },
+                                                                                            value: { value: _descriptor_14.toValue(1n),
+                                                                                                     alignment: _descriptor_14.alignment() } }] } },
                                                                           { idx: { cached: false,
                                                                                    pushPath: false,
                                                                                    path: [
@@ -960,8 +1024,8 @@ export function ledger(stateOrChargedState) {
                                                                                    pushPath: false,
                                                                                    path: [
                                                                                           { tag: 'value',
-                                                                                            value: { value: _descriptor_11.toValue(2n),
-                                                                                                     alignment: _descriptor_11.alignment() } }] } },
+                                                                                            value: { value: _descriptor_14.toValue(2n),
+                                                                                                     alignment: _descriptor_14.alignment() } }] } },
                                                                           'size',
                                                                           { push: { storage: false,
                                                                                     value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(0n),
@@ -982,8 +1046,8 @@ export function ledger(stateOrChargedState) {
                                                                                    pushPath: false,
                                                                                    path: [
                                                                                           { tag: 'value',
-                                                                                            value: { value: _descriptor_11.toValue(2n),
-                                                                                                     alignment: _descriptor_11.alignment() } }] } },
+                                                                                            value: { value: _descriptor_14.toValue(2n),
+                                                                                                     alignment: _descriptor_14.alignment() } }] } },
                                                                           'size',
                                                                           { popeq: { cached: true,
                                                                                      result: undefined } }]).value);
@@ -1008,8 +1072,8 @@ export function ledger(stateOrChargedState) {
                                                                                    pushPath: false,
                                                                                    path: [
                                                                                           { tag: 'value',
-                                                                                            value: { value: _descriptor_11.toValue(2n),
-                                                                                                     alignment: _descriptor_11.alignment() } }] } },
+                                                                                            value: { value: _descriptor_14.toValue(2n),
+                                                                                                     alignment: _descriptor_14.alignment() } }] } },
                                                                           { push: { storage: false,
                                                                                     value: __compactRuntime.StateValue.newCell({ value: _descriptor_3.toValue(elem_0),
                                                                                                                                  alignment: _descriptor_3.alignment() }).encode() } },
@@ -1038,8 +1102,8 @@ export function ledger(stateOrChargedState) {
                                                                                    pushPath: false,
                                                                                    path: [
                                                                                           { tag: 'value',
-                                                                                            value: { value: _descriptor_11.toValue(3n),
-                                                                                                     alignment: _descriptor_11.alignment() } }] } },
+                                                                                            value: { value: _descriptor_14.toValue(3n),
+                                                                                                     alignment: _descriptor_14.alignment() } }] } },
                                                                           'size',
                                                                           { push: { storage: false,
                                                                                     value: __compactRuntime.StateValue.newCell({ value: _descriptor_0.toValue(0n),
@@ -1060,8 +1124,8 @@ export function ledger(stateOrChargedState) {
                                                                                    pushPath: false,
                                                                                    path: [
                                                                                           { tag: 'value',
-                                                                                            value: { value: _descriptor_11.toValue(3n),
-                                                                                                     alignment: _descriptor_11.alignment() } }] } },
+                                                                                            value: { value: _descriptor_14.toValue(3n),
+                                                                                                     alignment: _descriptor_14.alignment() } }] } },
                                                                           'size',
                                                                           { popeq: { cached: true,
                                                                                      result: undefined } }]).value);
@@ -1086,8 +1150,8 @@ export function ledger(stateOrChargedState) {
                                                                                    pushPath: false,
                                                                                    path: [
                                                                                           { tag: 'value',
-                                                                                            value: { value: _descriptor_11.toValue(3n),
-                                                                                                     alignment: _descriptor_11.alignment() } }] } },
+                                                                                            value: { value: _descriptor_14.toValue(3n),
+                                                                                                     alignment: _descriptor_14.alignment() } }] } },
                                                                           { push: { storage: false,
                                                                                     value: __compactRuntime.StateValue.newCell({ value: _descriptor_3.toValue(elem_0),
                                                                                                                                  alignment: _descriptor_3.alignment() }).encode() } },
@@ -1112,18 +1176,32 @@ export function ledger(stateOrChargedState) {
                                                                                  pushPath: false,
                                                                                  path: [
                                                                                         { tag: 'value',
-                                                                                          value: { value: _descriptor_11.toValue(4n),
-                                                                                                   alignment: _descriptor_11.alignment() } }] } },
+                                                                                          value: { value: _descriptor_14.toValue(4n),
+                                                                                                   alignment: _descriptor_14.alignment() } }] } },
                                                                         { popeq: { cached: false,
                                                                                    result: undefined } }]).value);
     }
   };
 }
 const _emptyContext = {
-  currentQueryContext: new __compactRuntime.QueryContext(new __compactRuntime.ContractState().data, __compactRuntime.dummyContractAddress())
+  callContext: { currentQueryContext: new __compactRuntime.QueryContext(new __compactRuntime.ContractState().data, __compactRuntime.dummyContractAddress()), currentGasCost: __compactRuntime.emptyRunningCost() }
 };
 const _dummyContract = new Contract({ });
 export const pureCircuits = {};
-export const contractReferenceLocations =
-  { tag: 'publicLedgerArray', indices: { } };
+export const expectedVk = {
+  'executeProposal': '67c1b819fe44218656457fa16c870d5e92fbe610d5d9b4dc1e5ebefc63cb513c',
+  'registerMember': '6b6b5f4a2897b4d2b33bcca863c21cfb994eb412aee0a2d4b3469da16dbd5e48',
+  'submitProposal': '4e6345028c1cf618328757928cc26fcaff74ccf3c3ab09b3cbcbf47094a05758',
+  'vote': 'd6e5d327b1b961b245798b7ccbe572fc4c46a6e7a19c88b89a1bfb228a88fc56',
+};
+
+export const circuitSignatures = {
+  'registerMember': {pure: false, provable: true, argumentTypes: [{tag: 'Bytes', length: 32}], resultType: {tag: 'Tuple', types: []}},
+  'submitProposal': {pure: false, provable: true, argumentTypes: [{tag: 'Opaque', tsType: 'string'}, {tag: 'Uint', maxval: '18446744073709551615'}, {tag: 'Bytes', length: 32}, {tag: 'Uint', maxval: '18446744073709551615'}, {tag: 'Uint', maxval: '18446744073709551615'}], resultType: {tag: 'Tuple', types: []}},
+  'vote': {pure: false, provable: true, argumentTypes: [{tag: 'Uint', maxval: '18446744073709551615'}, {tag: 'Boolean'}, {tag: 'Bytes', length: 32}], resultType: {tag: 'Tuple', types: []}},
+  'executeProposal': {pure: false, provable: true, argumentTypes: [{tag: 'Uint', maxval: '18446744073709551615'}], resultType: {tag: 'Tuple', types: []}},
+};
+
+export const declaredInterfaces = {};
+
 //# sourceMappingURL=index.js.map
