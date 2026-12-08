@@ -31,7 +31,7 @@ Every private action in the app is labeled "Proved without revealing your input.
 
 - **Wallet not detected:** install 1AM or Lace, then refresh the page.
 - **Nothing happens after connecting:** make sure the wallet is on the Preview network.
-- **"Proving locally..." takes a while:** this is normal. Proofs can take a short time to generate.
+- **"Generating proof..." takes a while:** this is normal. Proofs can take a short time to generate.
 - **"Already voted" or a vote is rejected:** each member can vote once per proposal. This is the double-vote protection working.
 - **Wallet popup error or no popup appears:** refresh the page, reconnect the wallet, and try again.
 - **Vote button missing:** voting has closed for that proposal. Use Execute instead.
