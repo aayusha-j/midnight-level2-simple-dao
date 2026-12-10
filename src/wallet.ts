@@ -8,9 +8,8 @@ import { Buffer } from 'buffer';
 
 // Ledger types now come from the midnight-js-protocol barrel, which re-exports
 // ledger-v8 (8.1.0) under a stable subpath instead of depending on it directly.
-import * as ledger from '@midnight-ntwrk/midnight-js-protocol/ledger';
-import { unshieldedToken } from '@midnight-ntwrk/midnight-js-protocol/ledger';
-import { setNetworkId, getNetworkId } from '@midnight-ntwrk/midnight-js-network-id';
+import * as ledger from '@midnightntwrk/midnight-js-protocol/v9';
+import { unshieldedToken } from '@midnightntwrk/midnight-js-protocol/v9';
 // As of Midnight.js 4.1.x / ledger-v8 8.1.0 the wallet SDK is consolidated behind
 // the single @midnight-ntwrk/wallet-sdk barrel, which re-exports the former
 // wallet-sdk-facade / -hd / -shielded / -dust-wallet / -unshielded-wallet packages.
@@ -24,7 +23,8 @@ import {
   NoOpTransactionHistoryStorage,
   PublicKey,
   UnshieldedWallet,
-} from '@midnight-ntwrk/wallet-sdk';
+  WalletSeeds,
+} from '@midnightntwrk/wallet-sdk';
 
 import type { NetworkConfig, NetworkId } from './network.js';
 import {
@@ -90,13 +90,12 @@ function warnRestoreFailure(kind: ChildKind, err: unknown): void {
  * Caller is responsible for `await wallet.waitForSyncedState()` afterwards.
  */
 export async function createWallet(opts: CreateWalletOptions): Promise<WalletContext> {
-  setNetworkId(opts.networkConfig.networkId);
 
-  const keys = deriveKeys(opts.seed);
-  const networkId = getNetworkId();
-  const shieldedSecretKeys = ledger.ZswapSecretKeys.fromSeed(keys[Roles.Zswap]);
-  const dustSecretKey = ledger.DustSecretKey.fromSeed(keys[Roles.Dust]);
-  const unshieldedKeystore = createKeystore(keys[Roles.NightExternal], networkId);
+  const seeds = WalletSeeds.fromMasterSeed(Buffer.from(opts.seed, 'hex'));
+  const networkId = opts.networkConfig.networkId;
+  const shieldedSecretKeys = ledger.ZswapSecretKeys.fromSeed(seeds.shielded);
+  const dustSecretKey = ledger.DustSecretKey.fromSeed(seeds.dust);
+  const unshieldedKeystore = createKeystore({ kind: 'schnorr', secret: seeds.unshielded }, networkId);
 
   const saved: PersistedWalletState = opts.restore === false
     ? {}
@@ -129,7 +128,7 @@ export async function createWallet(opts: CreateWalletOptions): Promise<WalletCon
           warnRestoreFailure('shielded', err);
         }
       }
-      return cls.startWithSecretKeys(shieldedSecretKeys);
+      return cls.startWithSeed(seeds.shielded);
     },
     unshielded: async (config) => {
       const cls = UnshieldedWallet(config);
@@ -155,11 +154,11 @@ export async function createWallet(opts: CreateWalletOptions): Promise<WalletCon
           warnRestoreFailure('dust', err);
         }
       }
-      return cls.startWithSecretKey(dustSecretKey, ledger.LedgerParameters.initialParameters().dust);
+      return cls.startWithSeed(seeds.dust);
     },
   });
 
-  await wallet.start(shieldedSecretKeys, dustSecretKey);
+  await wallet.start(seeds);
 
   return { wallet, shieldedSecretKeys, dustSecretKey, unshieldedKeystore, restored };
 }
