@@ -16,6 +16,7 @@ import { WebSocket } from 'ws';
 import { Buffer } from 'buffer';
 
 // Midnight SDK imports
+import { ContractState } from '@midnight-ntwrk/compact-runtime';
 import { findDeployedContract } from '@midnightntwrk/midnight-js-contracts';
 import { httpClientProofProvider } from '@midnightntwrk/midnight-js-http-client-proof-provider';
 import { indexerPublicDataProvider } from '@midnightntwrk/midnight-js-indexer-public-data-provider';
@@ -57,6 +58,7 @@ async function createProviders(walletCtx: WalletContext) {
   const privateStatePassword = process.env.PRIVATE_STATE_PASSWORD?.trim() || 'Local-Devnet-Development-Placeholder-1';
 
   const walletProvider = {
+    supportedEras: ['v9'] as const,
     getCoinPublicKey: () => walletCtx.shieldedSecretKeys.coinPublicKey,
     getEncryptionPublicKey: () => walletCtx.shieldedSecretKeys.encryptionPublicKey,
     async balanceTx(tx: any, ttl?: Date) {
@@ -203,7 +205,7 @@ async function main() {
     const readState = async () => {
       const contractState = await providers.publicDataProvider.queryContractState(deployment.address);
       if (!contractState) return undefined;
-      return ledger(contractState.data);
+      return ledger(contractState.contractState.deserialize({ v9: ContractState }).data);
     };
 
     let running = true;

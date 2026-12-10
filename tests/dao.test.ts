@@ -56,7 +56,7 @@ async function run(
 }
 
 function afterState(res: Awaited<ReturnType<typeof run>>) {
-  return res.context.currentQueryContext.state.state;
+  return res.context.callContext.currentQueryContext.state.state;
 }
 
 function toHex(bytes: Uint8Array): string {
