@@ -115,6 +115,7 @@ async function createProviders(walletCtx: WalletContext) {
     proofProvider: httpClientProofProvider(networkConfig.proofServer, zkConfigProvider),
     walletProvider,
     midnightProvider: walletProvider,
+    config: { networkId: networkConfig.networkId },
   };
 }
 
